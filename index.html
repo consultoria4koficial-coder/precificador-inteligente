@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Precificador Inteligente</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Inter, system-ui, sans-serif; background: #F4EFE4; color: #1E2B23; min-height: 100vh; }
+.shell { max-width: 480px; margin: 0 auto; padding: 20px 16px 60px; }
+.header { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 3px solid #133B28; padding-bottom: 12px; margin-bottom: 18px; }
+.title { font-family: Georgia, serif; font-weight: 700; font-size: 26px; color: #133B28; }
+.title small { display: block; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #9C3B2A; margin-top: 2px; font-family: Inter, sans-serif; }
+.badge { font-size: 11px; font-weight: 700; color: #F4EFE4; background: #B8862E; padding: 4px 10px; border-radius: 100px; }
+.nav { display: flex; gap: 6px; margin-bottom: 18px; }
+.nav button { flex: 1; font-size: 12.5px; font-weight: 700; padding: 9px 4px; border: 1.5px solid #133B28; background: transparent; color: #133B28; border-radius: 8px; cursor: pointer; }
+.nav button.active { background: #133B28; color: #F4EFE4; }
+.card { background: #FFFDF7; border: 1px solid #C9BB9C; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+.sec { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #1F5C3F; margin: 0 0 12px 0; }
+.field { margin-bottom: 12px; }
+.field:last-child { margin-bottom: 0; }
+.field label { display: block; font-size: 12.5px; font-weight: 600; color: #4A5A4F; margin-bottom: 5px; }
+.field input, .field select { width: 100%; font-size: 15px; padding: 10px 11px; border: 1.5px solid #C9BB9C; border-radius: 9px; background: #F4EFE4; color: #1E2B23; font-family: inherit; }
+.field input:focus, .field select:focus { outline: none; border-color: #1F5C3F; }
+.field .hint { font-size: 11px; color: #4A5A4F; margin-top: 4px; }
+.toggle-row { display: flex; gap: 0; margin-bottom: 14px; border: 1.5px solid #133B28; border-radius: 10px; overflow: hidden; }
+.toggle-row button { flex: 1; padding: 10px; border: none; background: transparent; color: #133B28; font-weight: 700; font-size: 13px; cursor: pointer; }
+.toggle-row button.active { background: #133B28; color: #F4EFE4; }
+.calcular { width: 100%; padding: 15px; background: #133B28; color: #F4EFE4; border: none; border-radius: 11px; font-size: 15.5px; font-weight: 700; cursor: pointer; margin-top: 6px; }
+.resultado { background: #133B28; color: #F4EFE4; border-radius: 14px; padding: 20px; margin-bottom: 14px; }
+.resultado .label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #7BAF8E; margin-bottom: 4px; }
+.resultado .preco { font-family: Georgia, serif; font-size: 42px; font-weight: 700; color: #F4EFE4; line-height: 1; }
+.resultado .sub { font-size: 12px; color: #7BAF8E; margin-top: 6px; }
+.precos-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.preco-card { background: #FFFDF7; border: 1px solid #C9BB9C; border-radius: 12px; padding: 12px; }
+.preco-card .pl { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #4A5A4F; margin-bottom: 4px; }
+.preco-card .pv { font-family: Georgia, serif; font-size: 20px; font-weight: 700; color: #133B28; }
+.preco-card.min .pv { color: #9C3B2A; }
+.preco-card.max .pv { color: #1F5C3F; }
+.breakdown-item { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #C9BB9C; font-size: 13px; }
+.breakdown-item:last-child { border-bottom: none; }
+.breakdown-item .bk-label { color: #4A5A4F; }
+.breakdown-item .bk-value { font-weight: 700; }
+.margem-bar { height: 8px; background: #ECE3CF; border-radius: 100px; margin-top: 10px; overflow: hidden; }
+.margem-fill { height: 100%; border-radius: 100px; background: #1F5C3F; }
+.margem-fill.warn { background: #B8862E; }
+.margem-fill.danger { background: #9C3B2A; }
+.wbox { background: #133B28; color: #E9F2EC; border-radius: 14px; padding: 16px; font-size: 13px; line-height: 1.6; white-space: pre-wrap; font-family: monospace; margin-bottom: 12px; max-height: 200px; overflow-y: auto; }
+.copy-btn { width: 100%; padding: 14px; background: #25D366; color: #07330f; border: none; border-radius: 11px; font-weight: 700; font-size: 14.5px; cursor: pointer; margin-bottom: 8px; }
+.back-btn { width: 100%; padding: 12px; background: transparent; border: 1.5px solid #C9BB9C; color: #4A5A4F; border-radius: 11px; font-weight: 600; font-size: 13.5px; cursor: pointer; }
+.alert-box { background: #FFF3E0; border: 1px solid #B8862E; border-radius: 10px; padding: 12px; font-size: 13px; color: #7A4F00; margin-bottom: 14px; }
+.hist-item { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid #C9BB9C; }
+.hist-item:last-child { border-bottom: none; }
+.empty { font-size: 13px; color: #4A5A4F; text-align: center; padding: 24px 8px; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="header">
+    <h1 class="title">Precificador<small>Quanto cobrar pelo seu produto ou serviço</small></h1>
+    <span class="badge">Inteligente</span>
+  </div>
+  <div id="app"></div>
+</div>
+<script>
+const fmtBRL = n => (isFinite(n)?n:0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const STORAGE_KEY = 'precificador_v1';
+let state = {
+  tela:'form', tipo:'produto', nome:'', custoProduto:'', quantidadeVendida:'',
+  horasTrabalhadas:'', custoHora:'', despesasFixas:'', margem:'30', imposto:'6',
+  outrosCustos:'', historico:[], resultado:null, copiado:false,
+};
+try { const s=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}'); if(s.historico) state.historico=s.historico; } catch(e){}
+
+function salvarStorage() { try { localStorage.setItem(STORAGE_KEY,JSON.stringify({historico:state.historico})); } catch(e){} }
+
+function calcular() {
+  const margem=Number(state.margem)||30, imposto=Number(state.imposto)||0;
+  const despFixas=Number(state.despesasFixas)||0, outros=Number(state.outrosCustos)||0;
+  let custoBase=0;
+  if(state.tipo==='produto') {
+    custoBase=Number(state.custoProduto)||0;
+    const qtd=Number(state.quantidadeVendida)||1;
+    custoBase+=despFixas/qtd;
+  } else {
+    const horas=Number(state.horasTrabalhadas)||1;
+    custoBase=Number(state.custoHora)||0;
+    custoBase+=despFixas/horas;
+  }
+  custoBase+=outros;
+  const imp=imposto/100, mar=margem/100;
+  const precoMin=custoBase/(1-imp);
+  const precoIdeal=custoBase/(1-imp-mar);
+  const precoSugerido=precoIdeal*1.1;
+  const lucroIdeal=precoIdeal*mar;
+  const impostoIdeal=precoIdeal*imp;
+  const margemReal=((precoIdeal-custoBase)/precoIdeal)*100;
+  return {custoBase,precoMin,precoIdeal,precoSugerido,lucroIdeal,impostoIdeal,margemReal,margem,imposto};
+}
+
+function gerarTexto(r) {
+  const nome=state.nome||(state.tipo==='produto'?'produto':'serviço');
+  return [
+    `💰 *PROPOSTA DE PREÇO — ${nome.toUpperCase()}*`, '',
+    `Olá! Segue o valor do meu ${state.tipo==='produto'?'produto':'serviço'}:`, '',
+    `✅ *Valor: ${fmtBRL(r.precoIdeal)}*`, '',
+    `Este valor inclui:`,
+    `• Custo do ${state.tipo==='produto'?'produto':'serviço'}: ${fmtBRL(r.custoBase)}`,
+    r.imposto>0?`• Impostos (${r.imposto}%): ${fmtBRL(r.impostoIdeal)}`:'',
+    `• Margem de lucro: ${r.margem}%`, '',
+    `Qualquer dúvida, estou à disposição! 😊`
+  ].filter(l=>l!==undefined).join('\n');
+}
+
+function render() {
+  const s=state, app=document.getElementById('app');
+  let html=`<div class="nav">
+    <button class="${s.tela!=='historico'?'active':''}" onclick="setTela('form')">Calcular</button>
+    <button class="${s.tela==='historico'?'active':''}" onclick="setTela('historico')">Histórico</button>
+  </div>`;
+
+  if(s.tela==='form') {
+    html+=`
+    <p style="font-size:12px;color:#4A5A4F;margin-bottom:10px;font-weight:600;">VOCÊ VENDE:</p>
+    <div class="toggle-row">
+      <button class="${s.tipo==='produto'?'active':''}" onclick="setTipo('produto')">🛍️ Produto</button>
+      <button class="${s.tipo==='servico'?'active':''}" onclick="setTipo('servico')">🔧 Serviço</button>
+    </div>
+    <div class="card">
+      <p class="sec">📝 Identificação</p>
+      <div class="field">
+        <label>Nome do ${s.tipo==='produto'?'produto':'serviço'}</label>
+        <input type="text" placeholder="Ex: ${s.tipo==='produto'?'Bolo de chocolate':'Corte feminino'}" value="${s.nome}" oninput="setState('nome',this.value)"/>
+      </div>
+    </div>
+    <div class="card">
+      <p class="sec">💵 Custos ${s.tipo==='produto'?'do produto':'do serviço'}</p>
+      ${s.tipo==='produto'?`
+        <div class="field"><label>Custo total do produto (R$)</label>
+        <input type="number" placeholder="0,00" value="${s.custoProduto}" oninput="setState('custoProduto',this.value)"/>
+        <div class="hint">Quanto você pagou para comprar ou produzir</div></div>
+        <div class="field"><label>Quantas unidades vende por mês?</label>
+        <input type="number" placeholder="Ex: 50" value="${s.quantidadeVendida}" oninput="setState('quantidadeVendida',this.value)"/></div>
+      `:`
+        <div class="field"><label>Quantas horas trabalha por mês?</label>
+        <input type="number" placeholder="Ex: 160" value="${s.horasTrabalhadas}" oninput="setState('horasTrabalhadas',this.value)"/></div>
+        <div class="field"><label>Quanto quer ganhar por hora (R$)?</label>
+        <input type="number" placeholder="Ex: 50,00" value="${s.custoHora}" oninput="setState('custoHora',this.value)"/>
+        <div class="hint">Sua mão de obra — o valor que você merece receber</div></div>
+      `}
+    </div>
+    <div class="card">
+      <p class="sec">🏢 Despesas fixas do negócio</p>
+      <div class="field"><label>Total de despesas fixas por mês (R$)</label>
+      <input type="number" placeholder="Ex: 1500,00" value="${s.despesasFixas}" oninput="setState('despesasFixas',this.value)"/>
+      <div class="hint">Aluguel, luz, internet, contador...</div></div>
+      <div class="field"><label>Outros custos por unidade/serviço (R$)</label>
+      <input type="number" placeholder="Ex: 5,00" value="${s.outrosCustos}" oninput="setState('outrosCustos',this.value)"/>
+      <div class="hint">Embalagem, frete, material, transporte...</div></div>
+    </div>
+    <div class="card">
+      <p class="sec">⚙️ Margem e impostos</p>
+      <div class="field"><label>Margem de lucro desejada (%)</label>
+      <input type="number" placeholder="30" value="${s.margem}" oninput="setState('margem',this.value)"/>
+      <div class="hint">Recomendado: mínimo 20% produtos, 30% serviços</div></div>
+      <div class="field"><label>Imposto (%)</label>
+      <select onchange="setState('imposto',this.value)">
+        <option value="0" ${s.imposto==='0'?'selected':''}>Sem imposto / MEI isento</option>
+        <option value="6" ${s.imposto==='6'?'selected':''}>Simples Nacional — 6%</option>
+        <option value="11.16" ${s.imposto==='11.16'?'selected':''}>Simples Nacional — 11,16%</option>
+        <option value="15" ${s.imposto==='15'?'selected':''}>Lucro Presumido — ~15%</option>
+      </select></div>
+    </div>
+    <button class="calcular" onclick="calcularEMostrar()">Calcular preço ideal →</button>`;
+  }
+
+  if(s.tela==='resultado'&&s.resultado) {
+    const r=s.resultado;
+    const mc=r.margemReal>=25?'':r.margemReal>=15?'warn':'danger';
+    const alerta=r.margemReal<15?`⚠️ Atenção: sua margem real ficou em ${r.margemReal.toFixed(1)}%. Isso é muito baixo — qualquer imprevisto pode te colocar no prejuízo. Considere aumentar o preço ou reduzir custos.`:'';
+    html+=`
+    <div class="resultado">
+      <div class="label">Preço ideal para cobrar</div>
+      <div class="preco">${fmtBRL(r.precoIdeal)}</div>
+      <div class="sub">por ${s.tipo==='produto'?'unidade':'hora/serviço'}${s.nome?' · '+s.nome:''}</div>
+    </div>
+    <div class="precos-row">
+      <div class="preco-card min"><div class="pl">Preço mínimo</div><div class="pv">${fmtBRL(r.precoMin)}</div></div>
+      <div class="preco-card max"><div class="pl">Preço premium</div><div class="pv">${fmtBRL(r.precoSugerido)}</div></div>
+    </div>
+    ${alerta?`<div class="alert-box">${alerta}</div>`:''}
+    <div class="card">
+      <p class="sec">📊 Composição do preço</p>
+      <div class="breakdown-item"><span class="bk-label">Custo base</span><span class="bk-value">${fmtBRL(r.custoBase)}</span></div>
+      <div class="breakdown-item"><span class="bk-label">Imposto (${r.imposto}%)</span><span class="bk-value">${fmtBRL(r.impostoIdeal)}</span></div>
+      <div class="breakdown-item"><span class="bk-label">Lucro (${r.margem}%)</span><span class="bk-value" style="color:#1F5C3F">${fmtBRL(r.lucroIdeal)}</span></div>
+      <div style="margin-top:12px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#4A5A4F;margin-bottom:4px">
+          <span>Margem real</span><span>${r.margemReal.toFixed(1)}%</span>
+        </div>
+        <div class="margem-bar"><div class="margem-fill ${mc}" style="width:${Math.min(100,r.margemReal)}%"></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <p class="sec">💬 Mensagem pronta para o cliente</p>
+      <div class="wbox">${gerarTexto(r)}</div>
+      <button class="copy-btn" onclick="copiarTexto()">${s.copiado?'✓ Copiado!':'Copiar mensagem para o WhatsApp'}</button>
+    </div>
+    <button class="back-btn" onclick="setTela('form')">← Calcular outro preço</button>`;
+  }
+
+  if(s.tela==='historico') {
+    html+=`<div class="card">
+      <p class="sec">📚 Últimas precificações</p>
+      ${s.historico.length===0
+        ?'<div class="empty">Nenhuma precificação salva ainda.</div>'
+        :[...s.historico].reverse().map(h=>`
+          <div class="hist-item">
+            <div><div style="font-size:13px;font-weight:700">${h.nome}</div>
+            <div style="font-size:11px;color:#4A5A4F">${h.tipo==='produto'?'Produto':'Serviço'} · margem ${h.margem}%</div></div>
+            <div style="font-family:Georgia,serif;font-weight:700;font-size:15px;color:#133B28">${fmtBRL(h.precoIdeal)}</div>
+          </div>`).join('')}
+      ${s.historico.length>0?'<button class="back-btn" style="margin-top:12px" onclick="limparHistorico()">Limpar histórico</button>':''}
+    </div>`;
+  }
+
+  app.innerHTML=html;
+}
+
+function setState(k,v){state[k]=v;}
+function setTipo(t){state.tipo=t;render();}
+function setTela(t){state.tela=t;render();}
+
+function calcularEMostrar(){
+  const r=calcular();
+  state.resultado=r;
+  state.historico=[...state.historico,{
+    nome:state.nome||(state.tipo==='produto'?'Produto':'Serviço'),
+    tipo:state.tipo, margem:state.margem, precoIdeal:r.precoIdeal,
+    data:new Date().toLocaleDateString('pt-BR')
+  }].slice(-20);
+  salvarStorage();
+  state.tela='resultado';
+  render();
+}
+
+function copiarTexto(){
+  navigator.clipboard?.writeText(gerarTexto(state.resultado)).then(()=>{
+    state.copiado=true; render();
+    setTimeout(()=>{state.copiado=false;render();},2000);
+  });
+}
+
+function limparHistorico(){state.historico=[];salvarStorage();render();}
+render();
+</script>
+</body>
+</html>
